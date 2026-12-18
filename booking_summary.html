@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ booking.booking_id }} — TravelGo{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:740px;margin:0 auto;border-top:4px solid var(--teal);">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+    <div>
+      <span class="badge badge-{{ booking.booking_type }}">{{ booking.booking_type }}</span>
+      <h1 style="margin:0.5rem 0 0;">Booking Summary: <span class="tabular">{{ booking.booking_id }}</span></h1>
+    </div>
+    <span class="badge badge-{{ booking.status|lower }}">{{ booking.status }}</span>
+  </div>
+
+  <div style="overflow-x:auto;margin:1.15rem 0;">
+    <table>
+      <tbody>
+        <tr><th>Itinerary</th><td><strong style="color:var(--deep-ocean);">{{ booking.title }}</strong></td></tr>
+        {% if booking.origin %}
+        <tr><th>Route</th><td>{{ booking.origin }} &rarr; {{ booking.destination }}</td></tr>
+        {% else %}
+        <tr><th>City</th><td>{{ booking.destination }}</td></tr>
+        {% endif %}
+        <tr><th>Travel / Check-In Date</th><td class="tabular">{{ booking.travel_date }}</td></tr>
+        {% if booking.checkout_date %}
+        <tr><th>Check-Out Date</th><td class="tabular">{{ booking.checkout_date }} ({{ booking.nights }} night(s))</td></tr>
+        {% endif %}
+        {% if booking.seat_number %}
+        <tr><th>Bus Seat Reserved</th><td><span class="badge badge-bus">{{ booking.seat_number }}</span></td></tr>
+        {% endif %}
+        <tr><th>Passengers / Guests</th><td class="tabular">{{ booking.passengers_or_guests }}</td></tr>
+        <tr><th>Base Fare</th><td class="tabular">${{ "%.2f"|format(booking.base_amount|float) }}</td></tr>
+        <tr><th>Taxes &amp; Service Fee</th><td class="tabular">${{ "%.2f"|format(booking.tax_amount|float) }}</td></tr>
+        <tr><th>Total Amount</th><td class="tabular" style="font-size:1.12rem;color:var(--deep-ocean);"><strong>${{ "%.2f"|format(booking.total_amount|float) }}</strong></td></tr>
+        <tr><th>Booked At (UTC)</th><td class="tabular">{{ booking.created_at }}</td></tr>
+        {% if booking.cancelled_at %}
+        <tr><th>Cancelled At (UTC)</th><td class="tabular">{{ booking.cancelled_at }}</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Amazon SNS Notification Note:</strong> Non-sensitive confirmation and cancellation
+    alerts are published to the TravelGo SNS Topic. Ensure you have clicked
+    <em>Confirm subscription</em> in the AWS SNS confirmation email to receive alerts.
+  </div>
+
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1rem;">
+    <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Back to My Bookings</a>
+    <a class="btn btn-outline" href="{{ url_for('search') }}">Book Another Trip</a>
+    {% if booking.status == 'CONFIRMED' %}
+      <form method="post" action="{{ url_for('cancel_booking', booking_id=booking.booking_id) }}"
+            onsubmit="return confirm('Cancel booking {{ booking.booking_id }}? Any bus seat lock will be released.');"
+            style="margin-left:auto;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-danger">Cancel Booking</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

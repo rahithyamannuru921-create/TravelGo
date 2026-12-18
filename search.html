@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block title %}Search Travel — TravelGo{% endblock %}
+
+{% block head_extra %}
+<style>
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0 1.2rem;
+  }
+
+  .pill {
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid #CBD5E1;
+    background: var(--white);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: all var(--transition);
+  }
+
+  .pill:hover {
+    border-color: var(--teal);
+    color: var(--ocean-blue);
+  }
+
+  .pill.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: var(--white);
+    box-shadow: 0 3px 10px rgba(20, 184, 166, 0.25);
+  }
+
+  .filter-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 1.15rem;
+    border-radius: var(--radius-md);
+  }
+
+  .result-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+
+  .result-art {
+    width: 100%;
+    height: 132px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 0.8rem;
+    background: #E0F2FE;
+  }
+
+  .result-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .result-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 0.9rem;
+    border-top: 1px solid #EEF5FB;
+  }
+
+  .price-tag {
+    font-size: 1.24rem;
+    font-weight: 800;
+    color: var(--deep-ocean);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+    <h1 style="margin:0;">Search Flights, Trains, Buses &amp; Hotels</h1>
+    {% if lambda_status == 'connected' %}
+      <span class="badge badge-confirmed">API Gateway + Lambda Connected ({{ lambda_count }} matches)</span>
+    {% else %}
+      <span class="badge badge-hotel">API Gateway Status: {{ lambda_status }}</span>
+    {% endif %}
+  </div>
+
+  <div class="filter-pills">
+    {% for m, label in [("all", "All Modes"), ("flight", "Flights"), ("train", "Trains"), ("bus", "Buses"), ("hotel", "Hotels")] %}
+      <a class="pill {% if filters.mode == m %}active{% endif %}"
+         href="{{ url_for('search', mode=m, origin=filters.origin, destination=filters.destination, travel_date=filters.travel_date, category=filters.category, max_price=filters.max_price) }}">
+        {{ label }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <form method="get" action="{{ url_for('search') }}" class="filter-box grid grid-4" style="align-items:end;">
+    <div>
+      <label for="f-mode">Mode</label>
+      <select id="f-mode" name="mode">
+        <option value="all" {% if filters.mode == 'all' %}selected{% endif %}>All Modes</option>
+        <option value="flight" {% if filters.mode == 'flight' %}selected{% endif %}>Flight</option>
+        <option value="train" {% if filters.mode == 'train' %}selected{% endif %}>Train</option>
+        <option value="bus" {% if filters.mode == 'bus' %}selected{% endif %}>Bus</option>
+        <option value="hotel" {% if filters.mode == 'hotel' %}selected{% endif %}>Hotel</option>
+      </select>
+    </div>
+    <div>
+      <label for="f-origin">Origin (Bus/Train/Flight)</label>
+      <input id="f-origin" type="text" name="origin" value="{{ filters.origin }}" placeholder="e.g. New York">
+    </div>
+    <div>
+      <label for="f-dest">Destination / Hotel City</label>
+      <input id="f-dest" type="text" name="destination" value="{{ filters.destination }}" placeholder="e.g. Boston">
+    </div>
+    <div>
+      <label for="f-date">Travel / Check-In Date</label>
+      <input id="f-date" type="date" name="travel_date" value="{{ filters.travel_date }}" min="{{ today_iso }}">
+    </div>
+    <div>
+      <label for="f-cat">Hotel Tier (Luxury / Budget)</label>
+      <select id="f-cat" name="category">
+        <option value="all" {% if filters.category == 'all' %}selected{% endif %}>All Hotel Tiers</option>
+        <option value="budget" {% if filters.category == 'budget' %}selected{% endif %}>Budget</option>
+        <option value="luxury" {% if filters.category == 'luxury' %}selected{% endif %}>Luxury</option>
+      </select>
+    </div>
+    <div>
+      <label for="f-price">Max Price ($)</label>
+      <input id="f-price" type="number" step="1" min="1" name="max_price" value="{{ filters.max_price }}" placeholder="e.g. 200">
+    </div>
+    <div>
+      <button type="submit" class="btn" style="width:100%;">Apply Filters</button>
+    </div>
+    {% if api_gateway_url %}
+    <div>
+      <button type="button" id="btn-live-api" class="btn btn-outline" style="width:100%;">Test Live API</button>
+    </div>
+    {% endif %}
+  </form>
+  <p id="live-api-output" class="muted" style="margin-top:0.8rem;margin-bottom:0;display:none;"></p>
+</div>
+
+{% if transport_options %}
+<h2 style="margin-bottom:0.85rem;">Transport Options ({{ transport_options|length }})</h2>
+<div class="grid grid-3" style="margin-bottom:1.5rem;">
+  {% for opt in transport_options %}
+  <div class="card card-hover result-card">
+    {% if asset_base_url and opt.image_key %}
+      <div class="result-art">
+        <img src="{{ asset_base_url }}/{{ opt.image_key }}" alt="{{ opt.provider_name }}"
+             onerror="this.parentElement.style.display='none';">
+      </div>
+    {% endif %}
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="badge badge-{{ opt.mode }}">{{ opt.mode }}</span>
+      <span class="muted tabular">{{ opt.route_code }}</span>
+    </div>
+    <h3 style="margin-top:0.65rem;margin-bottom:0.25rem;">{{ opt.provider_name }}</h3>
+    <p style="margin:0.2rem 0;font-weight:600;color:var(--deep-ocean);">{{ opt.origin }} &rarr; {{ opt.destination }}</p>
+    <p class="muted tabular" style="margin:0.2rem 0;">
+      Departs {{ opt.departure_time }} &bull; Arrives {{ opt.arrival_time }} ({{ opt.duration_label }})
+    </p>
+    <p class="muted" style="margin:0.2rem 0 0.75rem;">{{ opt.amenities }}</p>
+    {% if opt.mode == 'bus' %}
+      <p class="muted tabular" style="margin:0 0 0.75rem;">
+        Seats available on {{ filters.travel_date }}: <strong style="color:var(--ocean-blue);">{{ opt.seats_available }}</strong> / {{ opt.total_seats }}
+      </p>
+    {% endif %}
+    <div class="result-footer">
+      <span class="price-tag tabular">${{ "%.2f"|format(opt.base_price) }}</span>
+      <a class="btn" href="{{ url_for('book', mode=opt.mode, item_id=opt.option_id, travel_date=filters.travel_date) }}">
+        {% if opt.mode == 'bus' %}Select Seat &amp; Book{% else %}Book {{ opt.mode|title }}{% endif %}
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if hotels %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.65rem;margin-bottom:0.9rem;">
+  <h2 style="margin:0;">Hotels ({{ hotels|length }})</h2>
+  <div style="display:flex;gap:0.45rem;">
+    <a class="pill {% if filters.category == 'all' %}active{% endif %}"
+       href="{{ url_for('search', mode='hotel', destination=filters.destination, travel_date=filters.travel_date, category='all') }}">All</a>
+    <a class="pill {% if filters.category == 'budget' %}active{% endif %}"
+       href="{{ url_for('search', mode='hotel', destination=filters.destination, travel_date=filters.travel_date, category='budget') }}">Budget</a>
+    <a class="pill {% if filters.category == 'luxury' %}active{% endif %}"
+       href="{{ url_for('search', mode='hotel', destination=filters.destination, travel_date=filters.travel_date, category='luxury') }}">Luxury</a>
+  </div>
+</div>
+
+<div class="grid grid-3">
+  {% for h in hotels %}
+  <div class="card card-hover result-card">
+    {% if asset_base_url and h.image_key %}
+      <div class="result-art">
+        <img src="{{ asset_base_url }}/{{ h.image_key }}" alt="{{ h.name }}"
+             onerror="this.parentElement.style.display='none';">
+      </div>
+    {% endif %}
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="badge badge-{{ h.category }}">{{ h.category }}</span>
+      <span class="gold-star tabular">{{ h.star_rating }} &#9733;</span>
+    </div>
+    <h3 style="margin-top:0.65rem;margin-bottom:0.2rem;">{{ h.name }}</h3>
+    <p style="margin:0.2rem 0;font-weight:600;color:var(--deep-ocean);">{{ h.city }}</p>
+    <p class="muted" style="margin:0.2rem 0;">{{ h.description }}</p>
+    <p class="muted" style="margin:0.2rem 0 0.75rem;">{{ h.amenities }}</p>
+    <div class="result-footer">
+      <span class="price-tag tabular">${{ "%.2f"|format(h.price_per_night) }} <small class="muted" style="font-weight:500;">/ night</small></span>
+      <a class="btn" href="{{ url_for('book', mode='hotel', item_id=h.hotel_id, travel_date=filters.travel_date) }}">
+        Book Hotel
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if not transport_options and not hotels %}
+<div class="card">
+  <h3>No travel options matched your filters</h3>
+  <p class="muted">
+    Try clearing your origin/destination filters, or verify that <code>flask init-data</code> has been run on EC2.
+  </p>
+  <a class="btn" href="{{ url_for('search') }}">Reset Search</a>
+</div>
+{% endif %}
+
+{% if api_gateway_url %}
+<script>
+  (function() {
+    var btn = document.getElementById("btn-live-api");
+    var out = document.getElementById("live-api-output");
+    if (!btn || !out) return;
+    btn.addEventListener("click", function() {
+      out.style.display = "block";
+      out.textContent = "Calling Amazon API Gateway -> AWS Lambda...";
+      var qs = new URLSearchParams({
+        mode: document.getElementById("f-mode").value,
+        origin: document.getElementById("f-origin").value,
+        destination: document.getElementById("f-dest").value,
+        travel_date: document.getElementById("f-date").value,
+        category: document.getElementById("f-cat").value
+      });
+      fetch("{{ api_gateway_url }}/search?" + qs.toString())
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          out.textContent = "Live API Gateway + Lambda response: " + (data.count || 0) + " matching items returned.";
+        })
+        .catch(function(err) {
+          out.textContent = "Direct browser call to API Gateway failed (check CORS or Invoke URL): " + err;
+        });
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

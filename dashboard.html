@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}My Bookings Dashboard — TravelGo{% endblock %}
+
+{% block head_extra %}
+<style>
+  .dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    border-left: 5px solid var(--teal);
+  }
+
+  .stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    border-top: 3px solid var(--teal);
+  }
+
+  .stat-card.stat-ocean { border-top-color: var(--ocean-blue); }
+  .stat-card.stat-gold { border-top-color: var(--gold); }
+  .stat-card.stat-danger { border-top-color: var(--danger); }
+
+  .stat-value {
+    font-family: "Poppins", sans-serif;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--deep-ocean);
+    line-height: 1.15;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card dash-header">
+  <div>
+    <h1 style="margin:0 0 0.2rem;">Welcome, {{ current_user.full_name }}</h1>
+    <p class="muted" style="margin:0;">{{ current_user.email }} &bull; Bookings stored in Amazon DynamoDB &amp; Amazon RDS</p>
+  </div>
+  <a class="btn" href="{{ url_for('search') }}">+ New Booking</a>
+</div>
+
+<div class="grid grid-4">
+  <div class="card card-hover stat-card stat-ocean">
+    <div class="muted">Total Bookings</div>
+    <div class="stat-value tabular">{{ stats.total }}</div>
+  </div>
+  <div class="card card-hover stat-card">
+    <div class="muted">Confirmed Trips</div>
+    <div class="stat-value tabular" style="color:var(--teal-dark);">{{ stats.confirmed }}</div>
+  </div>
+  <div class="card card-hover stat-card stat-danger">
+    <div class="muted">Cancelled</div>
+    <div class="stat-value tabular" style="color:var(--danger);">{{ stats.cancelled }}</div>
+  </div>
+  <div class="card card-hover stat-card stat-gold">
+    <div class="muted">Active Spend</div>
+    <div class="stat-value tabular" style="color:var(--deep-ocean);">${{ "%.2f"|format(stats.spent) }}</div>
+  </div>
+</div>
+
+<div class="card" style="border-left:4px solid var(--ocean-blue);">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.85rem;">
+    <div style="max-width:720px;">
+      <h2 style="margin-bottom:0.25rem;">Real-Time Email Alerts (Amazon SNS)</h2>
+      <p class="muted" style="margin:0;">
+        Status: <strong style="color:var(--teal-dark);">{{ sns_status }}</strong>. AWS SNS requires clicking the confirmation link sent to
+        your email. Because an SNS Topic broadcasts to all confirmed subscribers, TravelGo omits sensitive
+        personal details from alerts.
+      </p>
+    </div>
+    <form method="post" action="{{ url_for('subscribe_alerts') }}" style="margin:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="btn">Subscribe {{ current_user.email }}</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Booking History</h2>
+  {% if bookings %}
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Mode</th>
+            <th>Itinerary</th>
+            <th>Date</th>
+            <th>Seat</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td class="tabular"><strong style="color:var(--deep-ocean);">{{ b.booking_id }}</strong></td>
+            <td><span class="badge badge-{{ b.booking_type }}">{{ b.booking_type }}</span></td>
+            <td>
+              <strong>{{ b.title }}</strong><br>
+              <span class="muted">
+                {% if b.origin %}{{ b.origin }} &rarr; {{ b.destination }}{% else %}{{ b.destination }}{% endif %}
+              </span>
+            </td>
+            <td class="tabular">{{ b.travel_date }}</td>
+            <td class="tabular">{{ b.seat_number or "—" }}</td>
+            <td class="tabular"><strong style="color:var(--deep-ocean);">${{ "%.2f"|format(b.total_amount|float) }}</strong></td>
+            <td><span class="badge badge-{{ b.status|lower }}">{{ b.status }}</span></td>
+            <td>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                <a class="btn btn-outline" style="padding:0.38rem 0.72rem;font-size:0.84rem;"
+                   href="{{ url_for('booking_summary', booking_id=b.booking_id) }}">Summary</a>
+                {% if b.status == 'CONFIRMED' %}
+                <form method="post" action="{{ url_for('cancel_booking', booking_id=b.booking_id) }}"
+                      onsubmit="return confirm('Cancel booking {{ b.booking_id }}?');" style="margin:0;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="btn btn-danger" style="padding:0.38rem 0.72rem;font-size:0.84rem;">
+                    Cancel
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">You do not have any bookings yet. Start by searching flights, trains, buses, or hotels.</p>
+    <a class="btn" href="{{ url_for('search') }}">Browse Travel Options</a>
+  {% endif %}
+</div>
+{% endblock %}

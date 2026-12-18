@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TravelGo — Book Flights, Trains, Buses &amp; Hotels{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  {% if asset_base_url %}
+  <link rel="stylesheet" href="{{ asset_base_url }}/static/travelgo-cdn.css">
+  {% endif %}
+  <style>
+    :root {
+      --deep-ocean: #082F49;
+      --ocean-blue: #087E9B;
+      --teal: #14B8A6;
+      --teal-dark: #0D9488;
+      --bg: #F0F9FF;
+      --white: #FFFFFF;
+      --gold: #F59E0B;
+      --text: #172B3A;
+      --muted: #64748B;
+      --border: #D6E8F5;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --success: #047857;
+      --success-bg: #ECFDF5;
+      --warning: #B45309;
+      --warning-bg: #FFFBEB;
+      --info: #087E9B;
+      --info-bg: #E0F2FE;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(8, 47, 73, 0.06);
+      --shadow-md: 0 10px 28px rgba(8, 47, 73, 0.08);
+      --shadow-lg: 0 18px 42px rgba(8, 47, 73, 0.14);
+      --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .brand {
+      font-family: "Poppins", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--deep-ocean);
+      letter-spacing: -0.02em;
+    }
+
+    h1, h2, h3 { margin-top: 0; }
+    h1 { font-size: 1.8rem; line-height: 1.25; }
+    h2 { font-size: 1.35rem; }
+    h3 { font-size: 1.08rem; }
+
+    /* Deep Ocean Blue Navigation Bar */
+    header {
+      background: var(--deep-ocean);
+      color: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 18px rgba(8, 47, 73, 0.2);
+      border-bottom: 1px solid rgba(20, 184, 166, 0.25);
+    }
+
+    .nav-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--white);
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal), var(--ocean-blue));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(20, 184, 166, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text span { color: var(--teal); }
+
+    .nav-toggle {
+      display: none;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--white);
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    nav a {
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.46rem 0.82rem;
+      border-radius: var(--radius-sm);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    nav a:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+    }
+
+    nav a.nav-active {
+      background: rgba(20, 184, 166, 0.2);
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    nav a.nav-cta {
+      background: var(--teal);
+      color: var(--white);
+      font-weight: 600;
+      padding: 0.48rem 1rem;
+      margin-left: 0.25rem;
+      box-shadow: 0 3px 10px rgba(20, 184, 166, 0.32);
+    }
+
+    nav a.nav-cta:hover {
+      background: var(--teal-dark);
+      color: var(--white);
+    }
+
+    .nav-user {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #CCFBF1;
+      background: rgba(20, 184, 166, 0.16);
+      border: 1px solid rgba(20, 184, 166, 0.35);
+      padding: 0.35rem 0.78rem;
+      border-radius: 999px;
+      margin-left: 0.2rem;
+    }
+
+    .btn-link-logout {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: var(--white);
+      padding: 0.42rem 0.85rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .btn-link-logout:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--white);
+    }
+
+    /* Main Content Container */
+    main {
+      max-width: 1200px;
+      width: 100%;
+      margin: 1.75rem auto 2.5rem;
+      padding: 0 1.25rem;
+      flex: 1;
+    }
+
+    /* Clean White Cards */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.65rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.5rem;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(20, 184, 166, 0.45);
+    }
+
+    .grid { display: grid; gap: 1.25rem; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.84rem;
+      margin-bottom: 0.38rem;
+      color: var(--deep-ocean);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="date"],
+    input[type="number"],
+    input[type="tel"],
+    select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid #CBD5E1;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.94rem;
+      background: var(--white);
+      color: var(--text);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
+    }
+
+    input[readonly] {
+      background: #F8FAFC;
+      color: var(--muted);
+    }
+
+    .form-group { margin-bottom: 1.05rem; }
+
+    /* Primary Teal & Supporting Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: var(--teal);
+      color: var(--white);
+      border: 1px solid transparent;
+      padding: 0.72rem 1.3rem;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(20, 184, 166, 0.24);
+      transition: all var(--transition);
+    }
+
+    .btn:hover {
+      background: var(--teal-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.32);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: var(--deep-ocean);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(8, 47, 73, 0.18);
+    }
+
+    .btn-secondary:hover {
+      background: #0C4A6E;
+      box-shadow: 0 6px 16px rgba(8, 47, 73, 0.25);
+    }
+
+    .btn-accent {
+      background: var(--ocean-blue);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(8, 126, 155, 0.24);
+    }
+
+    .btn-accent:hover {
+      background: var(--deep-ocean);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+    }
+
+    .btn-danger:hover {
+      background: #B91C1C;
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--ocean-blue);
+      border: 1.5px solid var(--ocean-blue);
+      box-shadow: none;
+    }
+
+    .btn-outline:hover {
+      background: var(--bg);
+      color: var(--deep-ocean);
+      border-color: var(--deep-ocean);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 0.9rem 1.15rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.15rem;
+      border-left: 4px solid;
+      font-size: 0.93rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .alert-success { background: var(--success-bg); color: var(--success); border-color: var(--teal); }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+    .alert-warning { background: var(--warning-bg); color: var(--warning); border-color: var(--gold); }
+    .alert-info { background: var(--info-bg); color: var(--deep-ocean); border-color: var(--ocean-blue); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.24rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-bus { background: #CCFBF1; color: #0F766E; }
+    .badge-train { background: #E0F2FE; color: #0369A1; }
+    .badge-flight { background: #DBEAFE; color: #082F49; }
+    .badge-hotel { background: #FEF3C7; color: #B45309; }
+    .badge-luxury { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+    .badge-budget { background: #CCFBF1; color: #0F766E; border: 1px solid #99F6E4; }
+    .badge-confirmed { background: #D1FAE5; color: #047857; }
+    .badge-cancelled { background: #FEE2E2; color: #B91C1C; }
+
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .gold-star { color: var(--gold); font-weight: 700; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.8rem 0.75rem;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    th {
+      background: #F8FAFC;
+      color: var(--deep-ocean);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    tbody tr:hover { background: #F8FAFC; }
+
+    /* Deep Ocean Blue Footer */
+    footer {
+      background: var(--deep-ocean);
+      color: var(--white);
+      margin-top: auto;
+      border-top: 3px solid var(--teal);
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .footer-title {
+      font-family: "Poppins", sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 0.45rem;
+    }
+
+    .footer-title span { color: var(--teal); }
+
+    .footer-desc {
+      color: #BAE6FD;
+      font-size: 0.88rem;
+      margin: 0;
+    }
+
+    .footer-heading {
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--teal);
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+
+    .footer-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.88);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: color var(--transition);
+    }
+
+    .footer-links a:hover { color: var(--teal); }
+
+    .footer-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .footer-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #CCFBF1;
+      background: rgba(20, 184, 166, 0.16);
+      border: 1px solid rgba(20, 184, 166, 0.35);
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: center;
+      padding: 0.9rem 1.25rem;
+      font-size: 0.82rem;
+      color: #94A3B8;
+    }
+
+    @media (max-width: 880px) {
+      .nav-toggle { display: inline-flex; align-items: center; gap: 0.35rem; }
+      nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        padding-top: 0.65rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+      }
+      nav.open { display: flex; }
+      nav a, .btn-link-logout { text-align: center; width: 100%; margin-left: 0; }
+      .nav-user { text-align: center; margin-left: 0; }
+      .card { padding: 1.2rem; }
+    }
+  </style>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+          </svg>
+        </span>
+        <span class="brand-text">Travel<span>Go</span></span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="main-nav">
+        Menu &#9776;
+      </button>
+
+      <nav id="main-nav" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}nav-active{% endif %}">Home</a>
+        <a href="{{ url_for('search') }}" class="{% if request.endpoint == 'search' and request.args.get('mode', 'all') == 'all' %}nav-active{% endif %}">Search All</a>
+        <a href="{{ url_for('search', mode='flight') }}" class="{% if request.endpoint == 'search' and request.args.get('mode') == 'flight' %}nav-active{% endif %}">Flights</a>
+        <a href="{{ url_for('search', mode='train') }}" class="{% if request.endpoint == 'search' and request.args.get('mode') == 'train' %}nav-active{% endif %}">Trains</a>
+        <a href="{{ url_for('search', mode='bus') }}" class="{% if request.endpoint == 'search' and request.args.get('mode') == 'bus' %}nav-active{% endif %}">Buses</a>
+        <a href="{{ url_for('hotels') }}" class="{% if request.endpoint == 'hotels' or (request.endpoint == 'search' and request.args.get('mode') == 'hotel') %}nav-active{% endif %}">Hotels</a>
+        {% if current_user %}
+          <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}nav-active{% endif %}">My Bookings</a>
+          <span class="nav-user">{{ current_user.full_name }}</span>
+          <form method="post" action="{{ url_for('logout') }}" style="display:inline;margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn-link-logout">Log Out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="{% if request.endpoint == 'login' %}nav-active{% endif %}">Log In</a>
+          <a href="{{ url_for('register') }}" class="nav-cta">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <div class="footer-title">Travel<span>Go</span></div>
+        <p class="footer-desc">
+          Cloud-based travel booking for flights, trains, intercity buses with interactive seat maps,
+          and luxury or budget hotels.
+        </p>
+      </div>
+      <div>
+        <div class="footer-heading">Explore Travel</div>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('search', mode='flight') }}">Regional Flights</a></li>
+          <li><a href="{{ url_for('search', mode='train') }}">Express Trains</a></li>
+          <li><a href="{{ url_for('search', mode='bus') }}">Intercity Buses (Seat Map)</a></li>
+          <li><a href="{{ url_for('hotels') }}">Budget &amp; Luxury Hotels</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Powered by AWS Cloud</div>
+        <div class="footer-pills">
+          <span class="footer-pill">EC2 Flask</span>
+          <span class="footer-pill">Cognito</span>
+          <span class="footer-pill">API Gateway &amp; Lambda</span>
+          <span class="footer-pill">DynamoDB</span>
+          <span class="footer-pill">RDS MySQL</span>
+          <span class="footer-pill">S3 &amp; CloudFront</span>
+          <span class="footer-pill">SNS Alerts</span>
+          <span class="footer-pill">CloudWatch</span>
+          <span class="footer-pill">IAM</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; TravelGo Cloud-Based Travel Booking Platform &bull; Built with Flask &amp; AWS
+    </div>
+  </footer>
+
+  <script>
+    (function() {
+      var toggle = document.getElementById("nav-toggle");
+      var nav = document.getElementById("main-nav");
+      if (toggle && nav) {
+        toggle.addEventListener("click", function() {
+          var isOpen = nav.classList.toggle("open");
+          toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

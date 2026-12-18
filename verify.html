@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Verify Email — TravelGo{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:480px;margin:1.75rem auto;border-top:4px solid var(--teal);">
+  <span class="badge badge-train" style="margin-bottom:0.65rem;">Email Verification</span>
+  <h1 style="margin-bottom:0.3rem;">Verify Your Email</h1>
+  <p class="muted" style="margin-bottom:1.25rem;">
+    Enter the 6-digit verification code sent by <strong>Amazon Cognito</strong> to confirm your account.
+  </p>
+
+  <form method="post" action="{{ url_for('verify') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      <label for="verify-email">Email Address</label>
+      <input id="verify-email" type="email" name="email" required value="{{ email }}">
+    </div>
+
+    <div class="form-group">
+      <label for="verify-code">Verification Code</label>
+      <input id="verify-code" type="text" name="code" placeholder="123456" autocomplete="one-time-code">
+    </div>
+
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.3rem;">
+      <button type="submit" name="action" value="confirm" class="btn" style="flex:1;">
+        Verify Account
+      </button>
+      <button type="submit" name="action" value="resend" class="btn btn-outline">
+        Resend Code
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

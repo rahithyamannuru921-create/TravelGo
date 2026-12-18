@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block title %}Book {{ mode|title }} — TravelGo{% endblock %}
+
+{% block head_extra %}
+<style>
+  .bus-cabin {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1.15rem;
+    max-width: 350px;
+  }
+
+  .bus-front {
+    text-align: center;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--ocean-blue);
+    padding-bottom: 0.65rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 2px dashed #BAE6FD;
+  }
+
+  .seat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 24px 1fr 1fr;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    align-items: center;
+  }
+
+  .seat-btn {
+    padding: 0.52rem 0.25rem;
+    border: 1.5px solid var(--ocean-blue);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--deep-ocean);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all var(--transition);
+  }
+
+  .seat-btn:hover:not(:disabled) {
+    background: #CCFBF1;
+    border-color: var(--teal);
+    transform: translateY(-1px);
+  }
+
+  .seat-btn.selected {
+    background: var(--teal);
+    color: var(--white);
+    border-color: var(--teal-dark);
+    box-shadow: 0 3px 10px rgba(20, 184, 166, 0.35);
+  }
+
+  .seat-btn:disabled {
+    background: #FEE2E2;
+    color: #991B1B;
+    border-color: #FCA5A5;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+
+  .legend {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-top: 0.85rem;
+  }
+
+  .legend-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .est-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    font-weight: 700;
+    color: var(--deep-ocean);
+    margin-bottom: 1rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <span class="badge badge-{{ mode }}">{{ mode }}</span>
+    {% if mode == 'hotel' %}
+      <span class="badge badge-{{ item.category }}">{{ item.category }}</span>
+      <h1 style="margin-top:0.65rem;">{{ item.name }}</h1>
+      <p><strong>City:</strong> {{ item.city }} &bull; <strong>Rating:</strong> <span class="gold-star tabular">{{ item.star_rating }} &#9733;</span></p>
+      <p class="muted">{{ item.description }}</p>
+      <p class="muted"><strong>Amenities:</strong> {{ item.amenities }}</p>
+      <p class="tabular" style="font-size:1.3rem;font-weight:800;color:var(--deep-ocean);">
+        ${{ "%.2f"|format(item.price_per_night) }} <small class="muted" style="font-weight:500;">/ night</small>
+      </p>
+    {% else %}
+      <h1 style="margin-top:0.65rem;">{{ item.provider_name }} ({{ item.route_code }})</h1>
+      <p><strong>Route:</strong> {{ item.origin }} &rarr; {{ item.destination }}</p>
+      <p class="tabular"><strong>Schedule:</strong> {{ item.departure_time }} &rarr; {{ item.arrival_time }} ({{ item.duration_label }})</p>
+      <p class="muted"><strong>Amenities:</strong> {{ item.amenities }}</p>
+      <p class="tabular" style="font-size:1.3rem;font-weight:800;color:var(--deep-ocean);">
+        ${{ "%.2f"|format(item.base_price) }} <small class="muted" style="font-weight:500;">/ passenger</small>
+      </p>
+    {% endif %}
+
+    <div class="alert alert-info" style="margin-top:1.1rem;margin-bottom:0;">
+      Taxes and service fees are calculated serverlessly by <strong>Amazon API Gateway + AWS Lambda</strong>.
+      Reservations are saved atomically in <strong>Amazon DynamoDB</strong> and <strong>Amazon RDS</strong>.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Complete Your Reservation</h2>
+
+    {% if mode == 'bus' %}
+    <form method="get" action="{{ url_for('book', mode='bus', item_id=item.option_id) }}"
+          style="display:flex;gap:0.6rem;align-items:end;margin-bottom:1.1rem;flex-wrap:wrap;">
+      <div style="flex:1;min-width:180px;">
+        <label for="bus-date-check">Check Seat Availability for Date</label>
+        <input id="bus-date-check" type="date" name="travel_date" value="{{ travel_date }}" min="{{ today_iso }}">
+      </div>
+      <button type="submit" class="btn btn-outline">Refresh Seats</button>
+    </form>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('book', mode=mode, item_id=(item.hotel_id if mode == 'hotel' else item.option_id)) }}" id="booking-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="travel_date">{% if mode == 'hotel' %}Check-In Date{% else %}Travel Date{% endif %}</label>
+        <input id="travel_date" type="date" name="travel_date" value="{{ travel_date }}" min="{{ today_iso }}" required
+               {% if mode == 'bus' %}readonly{% endif %}>
+      </div>
+
+      {% if mode == 'bus' %}
+        <input type="hidden" id="seat_number" name="seat_number" required>
+        <input type="hidden" name="passengers_or_guests" value="1">
+        <div class="form-group">
+          <label>Select Your Bus Seat (<span id="selected-seat-label" style="color:var(--teal-dark);">None selected</span>)</label>
+          <div class="bus-cabin" role="group" aria-label="Bus seat map">
+            <div class="bus-front">DRIVER &amp; FRONT ENTRY</div>
+            {% for row in seat_rows %}
+              <div class="seat-row">
+                {% for col in seat_cols %}
+                  {% set seat_id = row ~ col %}
+                  {% if col == 'C' %}<span aria-hidden="true"></span>{% endif %}
+                  <button type="button"
+                          class="seat-btn"
+                          data-seat="{{ seat_id }}"
+                          {% if seat_id in taken_seats %}disabled title="Reserved"{% endif %}>
+                    {{ seat_id }}
+                  </button>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="legend">
+            <span><span class="legend-dot" style="background:#FFFFFF;border:1.5px solid #087E9B;"></span>Available</span>
+            <span><span class="legend-dot" style="background:#14B8A6;"></span>Selected</span>
+            <span><span class="legend-dot" style="background:#FEE2E2;border:1px solid #FCA5A5;"></span>Reserved</span>
+          </div>
+        </div>
+      {% elif mode == 'hotel' %}
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label for="nights">Nights</label>
+            <input id="nights" type="number" name="nights" min="1" max="30" value="2" required>
+          </div>
+          <div class="form-group">
+            <label for="guests">Guests</label>
+            <input id="guests" type="number" name="passengers_or_guests" min="1" max="6" value="2" required>
+          </div>
+        </div>
+      {% else %}
+        <div class="form-group">
+          <label for="passengers">Passengers (1 - 6)</label>
+          <input id="passengers" type="number" name="passengers_or_guests" min="1" max="6" value="1" required>
+        </div>
+      {% endif %}
+
+      <p class="est-box tabular" id="est-preview"></p>
+
+      <button type="submit" class="btn" style="width:100%;">Confirm &amp; Pay (Lab Reservation)</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function() {
+    var mode = "{{ mode }}";
+    var unitPrice = {{ (item.price_per_night if mode == 'hotel' else item.base_price)|float }};
+    var estEl = document.getElementById("est-preview");
+
+    function updateEstimate() {
+      if (!estEl) return;
+      var qty = 1;
+      if (mode === "hotel") {
+        qty = parseInt((document.getElementById("nights") || {}).value || "1", 10);
+      } else if (mode !== "bus") {
+        qty = parseInt((document.getElementById("passengers") || {}).value || "1", 10);
+      }
+      if (isNaN(qty) || qty < 1) qty = 1;
+      var base = unitPrice * qty;
+      var taxRate = (mode === "bus" || mode === "train") ? 0.05 : 0.12;
+      var fee = (mode === "bus" || mode === "train") ? 2.50 : 8.00;
+      var total = base + base * taxRate + fee;
+      estEl.textContent = "Estimated Total (incl. tax & fee): $" + total.toFixed(2);
+    }
+
+    if (mode === "bus") {
+      var seatInput = document.getElementById("seat_number");
+      var seatLabel = document.getElementById("selected-seat-label");
+      var buttons = document.querySelectorAll(".seat-btn");
+      buttons.forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          buttons.forEach(function(b) { b.classList.remove("selected"); });
+          btn.classList.add("selected");
+          seatInput.value = btn.getAttribute("data-seat");
+          seatLabel.textContent = seatInput.value;
+        });
+      });
+      document.getElementById("booking-form").addEventListener("submit", function(e) {
+        if (!seatInput.value) {
+          e.preventDefault();
+          alert("Please select an available bus seat from the cabin map first.");
+        }
+      });
+    } else {
+      var watchEl = document.getElementById(mode === "hotel" ? "nights" : "passengers");
+      if (watchEl) watchEl.addEventListener("input", updateEstimate);
+    }
+    updateEstimate();
+  })();
+</script>
+{% endblock %}

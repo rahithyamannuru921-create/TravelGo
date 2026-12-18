@@ -1,0 +1,482 @@
+{% extends "base.html" %}
+{% block title %}TravelGo — Book Flights, Trains, Buses &amp; Hotels{% endblock %}
+
+{% block head_extra %}
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #082F49 0%, #087E9B 64%, #0D9488 100%);
+    color: var(--white);
+    border-radius: 22px;
+    padding: 2.5rem 2.25rem 3.5rem;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.9fr;
+    gap: 2rem;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(20, 184, 166, 0.2);
+    border: 1px solid rgba(20, 184, 166, 0.45);
+    color: #CCFBF1;
+    padding: 0.32rem 0.88rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.9rem;
+  }
+
+  .hero h1 {
+    color: var(--white);
+    font-size: clamp(1.8rem, 3.2vw, 2.55rem);
+    margin-bottom: 0.75rem;
+    line-height: 1.18;
+  }
+
+  .hero p {
+    color: #E0F2FE;
+    font-size: 1.02rem;
+    max-width: 600px;
+    margin-bottom: 1.4rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: #082F49;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+  }
+
+  .btn-gold:hover {
+    background: #D97706;
+    color: var(--white);
+  }
+
+  .hero-visual {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 18px;
+    padding: 0.9rem;
+    backdrop-filter: blur(6px);
+  }
+
+  .hero-visual svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+  }
+
+  /* Modern White Booking Panel overlapping Hero */
+  .booking-panel {
+    position: relative;
+    z-index: 5;
+    margin: -2rem auto 2rem;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 1.35rem 1.5rem 1.5rem;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .booking-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.15rem;
+    border-bottom: 1px solid #E2E8F0;
+  }
+
+  .tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.52rem 1.05rem;
+    border-radius: 999px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .tab-btn:hover {
+    border-color: var(--teal);
+    color: var(--ocean-blue);
+  }
+
+  .tab-btn.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: var(--white);
+    box-shadow: 0 4px 12px rgba(20, 184, 166, 0.28);
+  }
+
+  .search-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 0.85rem;
+    align-items: end;
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .travel-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.15rem;
+  }
+
+  .travel-card .btn {
+    margin-top: auto;
+  }
+
+  .card-art {
+    width: 100%;
+    height: 146px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 0.9rem;
+    background: #E0F2FE;
+  }
+
+  .card-art img, .card-art svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hotel-tile {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.15rem;
+    background: var(--bg);
+    transition: all var(--transition);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hotel-tile:hover {
+    background: var(--white);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(20, 184, 166, 0.45);
+  }
+
+  @media (max-width: 860px) {
+    .hero { padding: 1.75rem 1.35rem 2.75rem; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .booking-panel { margin-top: -1.5rem; padding: 1.1rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <span class="hero-pill">All-In-One Cloud Travel Booking</span>
+      <h1>Plan Flights, Trains, Buses &amp; Stays in One Place</h1>
+      <p>
+        Compare intercity routes, select your exact bus seat on our live cabin map,
+        filter luxury or budget hotels, and receive instant SNS booking updates.
+      </p>
+      <div class="hero-actions">
+        <a class="btn" href="{{ url_for('search') }}">Explore All Trips</a>
+        <a class="btn btn-gold" href="{{ url_for('hotels', category='luxury') }}">Browse Luxury Hotels</a>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#082F49"/>
+            <stop offset="55%" stop-color="#087E9B"/>
+            <stop offset="100%" stop-color="#14B8A6"/>
+          </linearGradient>
+        </defs>
+        <rect width="420" height="260" rx="12" fill="url(#skyGrad)"/>
+        <circle cx="345" cy="58" r="28" fill="#F59E0B" opacity="0.92"/>
+        <circle cx="345" cy="58" r="40" fill="#F59E0B" opacity="0.2"/>
+        <path d="M0 190 Q110 140 210 180 T420 165 L420 260 L0 260 Z" fill="#082F49" opacity="0.55"/>
+        <path d="M0 210 Q140 175 260 205 T420 195 L420 260 L0 260 Z" fill="#14B8A6" opacity="0.35"/>
+        <!-- Stylized Plane Path -->
+        <path d="M55 125 Q185 55 315 88" fill="none" stroke="#CCFBF1" stroke-width="2.5" stroke-dasharray="6 6"/>
+        <polygon points="300,82 328,89 306,101 310,90" fill="#FFFFFF"/>
+        <!-- Destination Stat Badges -->
+        <rect x="24" y="182" width="166" height="54" rx="10" fill="#FFFFFF" opacity="0.95"/>
+        <text x="38" y="205" fill="#082F49" font-family="Poppins,Arial,sans-serif" font-size="12" font-weight="700">4 Travel Modes</text>
+        <text x="38" y="223" fill="#087E9B" font-family="Inter,Arial,sans-serif" font-size="11">Flights, Trains, Buses, Hotels</text>
+        <rect x="210" y="182" width="186" height="54" rx="10" fill="#FFFFFF" opacity="0.95"/>
+        <text x="224" y="205" fill="#082F49" font-family="Poppins,Arial,sans-serif" font-size="12" font-weight="700">Live Seat Map</text>
+        <text x="224" y="223" fill="#0D9488" font-family="Inter,Arial,sans-serif" font-size="11">Atomic DynamoDB Seat Locks</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="booking-panel" aria-label="Travel Search Panel">
+  <div class="booking-tabs" role="tablist" aria-label="Booking modes">
+    <button type="button" class="tab-btn active" data-mode="all">All Modes</button>
+    <button type="button" class="tab-btn" data-mode="flight">Flights</button>
+    <button type="button" class="tab-btn" data-mode="train">Trains</button>
+    <button type="button" class="tab-btn" data-mode="bus">Buses</button>
+    <button type="button" class="tab-btn" data-mode="hotel">Hotels</button>
+  </div>
+
+  <form class="search-grid" method="get" action="{{ url_for('search') }}">
+    <div>
+      <label for="home-mode">Travel Mode</label>
+      <select id="home-mode" name="mode">
+        <option value="all">All Modes</option>
+        <option value="flight">Flights</option>
+        <option value="train">Trains</option>
+        <option value="bus">Buses (Seat Picker)</option>
+        <option value="hotel">Hotels</option>
+      </select>
+    </div>
+    <div>
+      <label for="home-origin">Origin City</label>
+      <input id="home-origin" type="text" name="origin" placeholder="e.g. New York">
+    </div>
+    <div>
+      <label for="home-dest">Destination / City</label>
+      <input id="home-dest" type="text" name="destination" placeholder="e.g. Boston">
+    </div>
+    <div>
+      <label for="home-date">Travel / Check-In Date</label>
+      <input id="home-date" type="date" name="travel_date" value="{{ today_iso }}" min="{{ today_iso }}">
+    </div>
+    <div>
+      <label for="home-cat">Hotel Tier</label>
+      <select id="home-cat" name="category">
+        <option value="all">Any Tier</option>
+        <option value="budget">Budget</option>
+        <option value="luxury">Luxury</option>
+      </select>
+    </div>
+    <div>
+      <button type="submit" class="btn" style="width:100%;">Search Options</button>
+    </div>
+  </form>
+</section>
+
+<div class="section-head">
+  <div>
+    <h2 style="margin-bottom:0.15rem;">Choose How You Travel</h2>
+    <p class="muted" style="margin:0;">Seamless booking across every domestic transport &amp; stay category.</p>
+  </div>
+</div>
+
+<section class="grid grid-4" aria-label="Travel Modes" style="margin-bottom:1.75rem;">
+  <div class="card card-hover travel-card">
+    <div class="card-art">
+      {% if asset_base_url %}
+        <img src="{{ asset_base_url }}/destinations/flight-sky.svg" alt="Regional Flights"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <svg style="display:none;" viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#082F49"/><circle cx="265" cy="40" r="20" fill="#F59E0B"/>
+          <polygon points="55,95 245,65 260,78 75,112" fill="#FFFFFF"/>
+          <polygon points="135,82 180,36 202,42 162,80" fill="#14B8A6"/>
+        </svg>
+      {% else %}
+        <svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#082F49"/><circle cx="265" cy="40" r="20" fill="#F59E0B"/>
+          <polygon points="55,95 245,65 260,78 75,112" fill="#FFFFFF"/>
+          <polygon points="135,82 180,36 202,42 162,80" fill="#14B8A6"/>
+        </svg>
+      {% endif %}
+    </div>
+    <span class="badge badge-flight" style="align-self:flex-start;margin-bottom:0.5rem;">Flight</span>
+    <h3 style="margin-bottom:0.35rem;">Regional Flights</h3>
+    <p class="muted" style="margin:0 0 1rem;">Fast non-stop air connections across major destination hubs.</p>
+    <a class="btn" href="{{ url_for('search', mode='flight') }}">Explore Flights</a>
+  </div>
+
+  <div class="card card-hover travel-card">
+    <div class="card-art">
+      {% if asset_base_url %}
+        <img src="{{ asset_base_url }}/destinations/train-rail.svg" alt="Express Trains"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <svg style="display:none;" viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#087E9B"/>
+          <rect x="45" y="48" width="230" height="58" rx="14" fill="#FFFFFF"/>
+          <rect x="65" y="62" width="44" height="24" rx="4" fill="#BAE6FD"/>
+          <rect x="120" y="62" width="44" height="24" rx="4" fill="#BAE6FD"/>
+          <rect x="175" y="62" width="44" height="24" rx="4" fill="#BAE6FD"/>
+          <rect x="230" y="62" width="30" height="24" rx="4" fill="#14B8A6"/>
+          <line x1="25" y1="118" x2="295" y2="118" stroke="#082F49" stroke-width="5"/>
+        </svg>
+      {% else %}
+        <svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#087E9B"/>
+          <rect x="45" y="48" width="230" height="58" rx="14" fill="#FFFFFF"/>
+          <rect x="65" y="62" width="44" height="24" rx="4" fill="#BAE6FD"/>
+          <rect x="120" y="62" width="44" height="24" rx="4" fill="#BAE6FD"/>
+          <rect x="175" y="62" width="44" height="24" rx="4" fill="#BAE6FD"/>
+          <rect x="230" y="62" width="30" height="24" rx="4" fill="#14B8A6"/>
+          <line x1="25" y1="118" x2="295" y2="118" stroke="#082F49" stroke-width="5"/>
+        </svg>
+      {% endif %}
+    </div>
+    <span class="badge badge-train" style="align-self:flex-start;margin-bottom:0.5rem;">Train</span>
+    <h3 style="margin-bottom:0.35rem;">Express Trains</h3>
+    <p class="muted" style="margin:0 0 1rem;">Downtown-to-downtown rail corridors with Wi-Fi and bistro cars.</p>
+    <a class="btn" href="{{ url_for('search', mode='train') }}">Explore Trains</a>
+  </div>
+
+  <div class="card card-hover travel-card">
+    <div class="card-art">
+      {% if asset_base_url %}
+        <img src="{{ asset_base_url }}/destinations/bus-express.svg" alt="Intercity Buses"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <svg style="display:none;" viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#0D9488"/>
+          <rect x="55" y="42" width="210" height="68" rx="12" fill="#FFFFFF"/>
+          <rect x="70" y="55" width="48" height="28" rx="4" fill="#E0F2FE"/>
+          <rect x="128" y="55" width="48" height="28" rx="4" fill="#E0F2FE"/>
+          <rect x="186" y="55" width="62" height="28" rx="4" fill="#CCFBF1"/>
+          <circle cx="102" cy="113" r="12" fill="#082F49"/><circle cx="218" cy="113" r="12" fill="#082F49"/>
+        </svg>
+      {% else %}
+        <svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#0D9488"/>
+          <rect x="55" y="42" width="210" height="68" rx="12" fill="#FFFFFF"/>
+          <rect x="70" y="55" width="48" height="28" rx="4" fill="#E0F2FE"/>
+          <rect x="128" y="55" width="48" height="28" rx="4" fill="#E0F2FE"/>
+          <rect x="186" y="55" width="62" height="28" rx="4" fill="#CCFBF1"/>
+          <circle cx="102" cy="113" r="12" fill="#082F49"/><circle cx="218" cy="113" r="12" fill="#082F49"/>
+        </svg>
+      {% endif %}
+    </div>
+    <span class="badge badge-bus" style="align-self:flex-start;margin-bottom:0.5rem;">Bus</span>
+    <h3 style="margin-bottom:0.35rem;">Intercity Buses</h3>
+    <p class="muted" style="margin:0 0 1rem;">Pick exact cabin seats on a live map with DynamoDB seat locking.</p>
+    <a class="btn" href="{{ url_for('search', mode='bus') }}">Select Bus Seats</a>
+  </div>
+
+  <div class="card card-hover travel-card">
+    <div class="card-art">
+      {% if asset_base_url %}
+        <img src="{{ asset_base_url }}/destinations/hotel-luxury.svg" alt="Budget and Luxury Hotels"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <svg style="display:none;" viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#082F49"/>
+          <rect x="90" y="34" width="140" height="100" rx="8" fill="#FFFFFF"/>
+          <rect x="110" y="50" width="26" height="22" rx="3" fill="#BAE6FD"/>
+          <rect x="147" y="50" width="26" height="22" rx="3" fill="#BAE6FD"/>
+          <rect x="184" y="50" width="26" height="22" rx="3" fill="#FDE68A"/>
+          <rect x="142" y="96" width="36" height="38" rx="4" fill="#14B8A6"/>
+        </svg>
+      {% else %}
+        <svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#082F49"/>
+          <rect x="90" y="34" width="140" height="100" rx="8" fill="#FFFFFF"/>
+          <rect x="110" y="50" width="26" height="22" rx="3" fill="#BAE6FD"/>
+          <rect x="147" y="50" width="26" height="22" rx="3" fill="#BAE6FD"/>
+          <rect x="184" y="50" width="26" height="22" rx="3" fill="#FDE68A"/>
+          <rect x="142" y="96" width="36" height="38" rx="4" fill="#14B8A6"/>
+        </svg>
+      {% endif %}
+    </div>
+    <span class="badge badge-hotel" style="align-self:flex-start;margin-bottom:0.5rem;">Hotel</span>
+    <h3 style="margin-bottom:0.35rem;">Budget &amp; Luxury Stays</h3>
+    <p class="muted" style="margin:0 0 1rem;">Filter curated city hotels by value-friendly Budget or 5-star Luxury.</p>
+    <a class="btn" href="{{ url_for('hotels') }}">Explore Hotels</a>
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-head" style="margin-bottom:1rem;">
+    <div>
+      <h2 style="margin-bottom:0.15rem;">Featured Hotels</h2>
+      <p class="muted" style="margin:0;">Structured hotel catalog hosted on Amazon RDS — filter by Budget or Luxury tier.</p>
+    </div>
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+      <a class="btn btn-outline" href="{{ url_for('hotels', category='budget') }}">Budget Hotels</a>
+      <a class="btn btn-accent" href="{{ url_for('hotels', category='luxury') }}">Luxury Hotels</a>
+    </div>
+  </div>
+
+  {% if featured_hotels %}
+    <div class="grid grid-3">
+      {% for h in featured_hotels %}
+      <div class="hotel-tile">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="badge badge-{{ h.category }}">{{ h.category }}</span>
+          <span class="gold-star tabular">{{ h.star_rating }} &#9733;</span>
+        </div>
+        <h3 style="margin-top:0.65rem;margin-bottom:0.2rem;">{{ h.name }}</h3>
+        <p class="muted" style="margin:0 0 0.9rem;">{{ h.city }}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:0.5rem;">
+          <span class="tabular" style="font-size:1.18rem;font-weight:700;color:var(--deep-ocean);">
+            ${{ "%.2f"|format(h.price_per_night) }} <small class="muted" style="font-weight:500;">/ night</small>
+          </span>
+          <a class="btn" href="{{ url_for('book', mode='hotel', item_id=h.hotel_id) }}">Book Hotel</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted" style="margin:0;">
+      Catalog not seeded yet. Run <code>flask init-data</code> on EC2 after configuring RDS and DynamoDB.
+    </p>
+  {% endif %}
+</section>
+
+<script>
+  (function() {
+    var tabs = document.querySelectorAll(".booking-tabs .tab-btn");
+    var modeSelect = document.getElementById("home-mode");
+    if (!tabs.length || !modeSelect) return;
+
+    function setMode(mode) {
+      modeSelect.value = mode;
+      tabs.forEach(function(t) {
+        t.classList.toggle("active", t.getAttribute("data-mode") === mode);
+      });
+    }
+
+    tabs.forEach(function(tab) {
+      tab.addEventListener("click", function() {
+        setMode(tab.getAttribute("data-mode"));
+      });
+    });
+
+    modeSelect.addEventListener("change", function() {
+      setMode(modeSelect.value);
+    });
+  })();
+</script>
+{% endblock %}
